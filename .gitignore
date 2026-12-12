@@ -452,3 +452,8 @@ Makefile
 # (the BOT_PLAY savefile and the --bot-json-output snapshot logs).
 /BOT_PLAY
 /bot-state*.jsonl
+
+# Per-developer agent instructions. These stay out of history.
+/.agent.local/
+/CLAUDE.local.md
+/AGENTS.override.md
