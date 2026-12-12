@@ -1,5 +1,7 @@
 /*!
  * @file main-win-wndproc.cpp
+ * @date 2026/12/12
+ * @author Hourier
  * @brief Windows版のウィンドウ手続き
  * @details キーや寸法やリサイズの判定は main-win-wndproc-decision に置く。
  */
@@ -251,9 +253,9 @@ static void term_keypress(char *str)
  */
 static bool process_keydown(WPARAM wParam, LPARAM lParam)
 {
-    const auto control = any_bits(static_cast<ushort>(GetKeyState(VK_CONTROL)), 0x8000);
-    const auto shift = any_bits(static_cast<ushort>(GetKeyState(VK_SHIFT)), 0x8000);
-    const auto alt = any_bits(static_cast<ushort>(GetKeyState(VK_MENU)), 0x8000);
+    const auto control = any_bits(static_cast<uint16_t>(GetKeyState(VK_CONTROL)), 0x8000);
+    const auto shift = any_bits(static_cast<uint16_t>(GetKeyState(VK_SHIFT)), 0x8000);
+    const auto alt = any_bits(static_cast<uint16_t>(GetKeyState(VK_MENU)), 0x8000);
     SpecialKeyChord chord;
     chord.control = control;
     chord.shift = shift;
