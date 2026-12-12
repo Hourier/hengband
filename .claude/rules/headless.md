@@ -5,8 +5,24 @@
 `--headless` には `--control-port` が必須である。
 `--fixed-seed` は Linux でも Windows でも使え、セーブの指定だけが違う。
 起動と `hbctl.py` には同じポートを渡す。
-未使用の確認と、起動したプロセスが待ち受けていることの確認は `AGENTS.md` の制御サーバの手順に従う。
-bind に失敗したポートには別のプロセスが待ち受けているので、そこへ `hbctl.py` を送らない。
+`--control-port=<port>` を付けて起動すると、127.0.0.1 の当該ポートで画面内容の読み取りとキー入力の注入を受け付ける。`tools/bot/hbctl.py`（`screen`、`keys`、`state --no-map` など）で操作する。使う前に `tools/bot/README.md` を読む。
+
+未使用の確認は、127.0.0.1 のそのポートへ bind できることだけを見る。終了コードが 0 のときだけ起動へ進む。OSError も python3 の異常終了も、未使用とはみなさない。塞がっていたらポートを変えてやり直す。`ss` や `lsof` は使わない。
+
+```sh
+python3 -c 'import socket,sys
+s=socket.socket()
+try:
+    s.bind(("127.0.0.1", int(sys.argv[1])))
+except OSError:
+    sys.exit(1)
+finally:
+    s.close()' "$PORT"
+```
+
+`hbctl.py` を呼ぶ前に、ログに `bot-control: listening on 127.0.0.1:$PORT` が出ていて、起動したプロセスが残っていることを確認する。起動直後でログがまだ空なのは、成功でも失敗でもない。
+`failed to bind the listening socket` が出た、またはプロセスが終了して `Unable to start the game control server!` なら、そのポートへ `hbctl.py` を送らない。`quit` も送らない。別の番号で bind の確認からやり直す。
+確認できてから `python3 tools/bot/hbctl.py --port=$PORT screen` を実行する。
 
 ### Linux
 
@@ -44,7 +60,8 @@ src/hengband --headless --control-port=9000 --fixed-seed=12345 \
 
 既存セーブは、`-` で始まらない最初の引数にフルパスを渡す。
 空白を含むパスは二重引用符で囲み、一つの引数にする。
-ファイル名だけでは読めない。多重起動はできない。
+ファイル名だけでは読めない。多重起動はできない。2 つ目を `--headless` で起動すると非ゼロで終了する。ウィンドウ表示で起動すると「すでに起動しています」のダイアログで止まり、閉じると終了コード 0 で終わる。
+デバッグコマンド (`^A`) を使うには、`lib/user/pref.prf` に `Y:allow_debug_opts` を書く。
 
 ```bat
 Hengband.exe --headless --control-port=9000 --fixed-seed=12345
