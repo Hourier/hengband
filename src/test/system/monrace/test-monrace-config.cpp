@@ -36,18 +36,24 @@ TEST_CASE("MonraceConfig updates the color and the character separately")
 
 TEST_CASE("MonraceConfigs keeps a symbol for each monster race")
 {
+    test::MonraceListTestAccess monraces_access;
     auto &configs = MonraceConfigs::get_instance();
+    auto &monraces = MonraceList::get_instance();
     const auto dragon = static_cast<MonraceId>(1);
     const auto person = static_cast<MonraceId>(2);
+    auto &dragon_race = monraces.emplace(dragon);
+    auto &person_race = monraces.emplace(person);
+    dragon_race.idx = dragon;
+    person_race.idx = person;
     const auto saved_dragon = configs.get_symbol(dragon);
     const auto saved_person = configs.get_symbol(person);
     const auto restore = util::make_finalizer([&configs, saved_dragon, saved_person] {
-        configs.get_symbol(dragon) = saved_dragon;
-        configs.get_symbol(person) = saved_person;
+        configs.get_config(dragon).set_symbol(saved_dragon);
+        configs.get_config(person).set_symbol(saved_person);
     });
 
-    configs.get_symbol(dragon) = { 12, 'D' };
-    configs.get_symbol(person) = { 5, 'p' };
+    configs.get_config(dragon).set_symbol({ 12, 'D' });
+    configs.get_config(person).set_symbol({ 5, 'p' });
 
     CHECK_EQ(configs.get_symbol(dragon), DisplaySymbol{ 12, 'D' });
     CHECK_EQ(configs.get_symbol(person), DisplaySymbol{ 5, 'p' });
@@ -62,8 +68,14 @@ TEST_CASE("MonraceConfigs::reset_from_definitions() copies the defined symbol")
         saved_symbols.push_back(config.get_symbol());
     }
     const auto restore_symbols = util::make_finalizer([&configs, saved_symbols] {
+        for (const auto &monrace : MonraceList::get_instance()) {
+            configs.ensure(monrace.first);
+        }
         for (int i = 0; i < static_cast<int>(saved_symbols.size()); ++i) {
-            configs.get_symbol(static_cast<MonraceId>(i)) = saved_symbols[i];
+            if (static_cast<size_t>(i) >= configs.size()) {
+                continue;
+            }
+            configs.get_config(static_cast<MonraceId>(i)).set_symbol(saved_symbols[i]);
         }
     });
     test::MonraceListTestAccess monraces;
@@ -71,7 +83,7 @@ TEST_CASE("MonraceConfigs::reset_from_definitions() copies the defined symbol")
     auto &monrace = MonraceList::get_instance().emplace(monrace_id);
     monrace.idx = monrace_id;
     monrace.symbol_definition = { 4, 'D' };
-    configs.get_symbol(monrace_id) = { 9, 'Z' };
+    configs.get_config(monrace_id).set_symbol({ 9, 'Z' });
 
     configs.reset_from_definitions();
 

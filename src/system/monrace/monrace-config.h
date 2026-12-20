@@ -16,8 +16,7 @@ public:
     MonraceConfig(MonraceConfig &&) = default;
     MonraceConfig &operator=(MonraceConfig &&) = delete;
 
-    DisplaySymbol &get_symbol();
-    const DisplaySymbol &get_symbol() const;
+    DisplaySymbol get_symbol() const;
     void set_symbol(const DisplaySymbol &display_symbol);
     void update_character(char character);
     void update_color(uint8_t color);
